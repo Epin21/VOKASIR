@@ -72,7 +72,34 @@ export function validasiStok(stok: number): boolean {
         return false;
     }
 }
+// ===== FITUR CREATE: VALIDASI INPUT =====
 
+// Fungsi validasi teks (nama/kategori): tidak boleh kosong atau hanya spasi
+export function validasiTeks(teks: string): boolean {
+    return teks.trim() !== "";
+}
+
+// Fungsi mengubah input teks menjadi angka bulat, mengembalikan NaN jika bukan angka bulat
+export function ubahKeAngka(teks: string): number {
+    const bersih: string = teks.trim();
+    if (/^-?\d+$/.test(bersih)) {
+        return Number(bersih);
+    }
+    return NaN;
+}
+
+// Fungsi mengecek apakah nama barang sudah terdaftar (huruf besar/kecil dianggap sama)
+export function namaSudahAda(nama: string): boolean {
+    const namaCari: string = nama.trim().toLowerCase();
+
+    for (const barang of daftarBarang) {
+        if (barang.nama.toLowerCase() === namaCari) {
+            return true;
+        }
+    }
+
+    return false;
+}
 // Fungsi menampilkan seluruh daftar barang
 export function tampilDaftarBarang(): void {
     console.log("\n DAFTAR BARANG KANTIN\n");
