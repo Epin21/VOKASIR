@@ -205,12 +205,53 @@ function tanya(pertanyaan: string): Promise<string> {
     });
 }
 
+// Fungsi interaktif untuk input penambahan barang baru (Fitur CREATE)
+export async function menuTambahBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("     TAMBAH BARANG BARU");
+    console.log("==============================");
+
+    const nama: string = await tanya("Masukkan Nama Barang   : ");
+    if (!validasiTeks(nama)) {
+        console.log("\n[Gagal] Nama barang tidak boleh kosong!");
+        return;
+    }
+
+    if (namaSudahAda(nama)) {
+        console.log(`\n[Gagal] Barang dengan nama "${nama.trim()}" sudah terdaftar!`);
+        return;
+    }
+
+    const kategori: string = await tanya("Masukkan Kategori      : ");
+    if (!validasiTeks(kategori)) {
+        console.log("\n[Gagal] Kategori tidak boleh kosong!");
+        return;
+    }
+
+    const inputHarga: string = await tanya("Masukkan Harga (Rp)    : ");
+    const harga: number = ubahKeAngka(inputHarga);
+    if (!validasiHarga(harga)) {
+        console.log("\n[Gagal] Harga tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+        return;
+    }
+
+    const inputStok: string = await tanya("Masukkan Jumlah Stok   : ");
+    const stok: number = ubahKeAngka(inputStok);
+    if (!validasiStok(stok)) {
+        console.log("\n[Gagal] Stok tidak valid! Harus berupa angka bilangan bulat 0 atau lebih.");
+        return;
+    }
+
+    const barangBaru: Barang = tambahBarang(nama.trim(), kategori.trim(), harga, stok);
+    console.log(`\n[Sukses] Barang "${barangBaru.nama}" (ID: ${barangBaru.id}) berhasil ditambahkan!`);
+}
+
 // 5. KERANGKA FITUR & MENU UTAMA
 
 // Fungsi menampilkan pilihan menu utama VOKASIR
 function tampilMenu(): void {
     console.log("\n==============================");
-    console.log("   VOKASIR - KASIR KANTIN");
+    console.log("   VOKASIR - KASIR VOKANTIN");
     console.log("==============================");
     console.log(" 1. Kelola Barang");
     console.log(" 2. Transaksi");
@@ -218,10 +259,44 @@ function tampilMenu(): void {
     console.log("------------------------------");
 }
 
-// Kerangka fungsi Kelola Barang
-function kelolaBarang(): void {
-    tampilDaftarBarang();
-    console.log("\n[Info] Fitur Kelola Barang (Create, Read, Update, Delete, Search) akan diimplementasikan pada tahap berikutnya.");
+// Fungsi menampilkan pilihan sub-menu Kelola Barang
+function tampilMenuKelolaBarang(): void {
+    console.log("\n==============================");
+    console.log("      KELOLA BARANG");
+    console.log("==============================");
+    console.log(" 1. Lihat Daftar Barang");
+    console.log(" 2. Tambah Barang Baru (Create)");
+    console.log(" 3. Kembali ke Menu Utama");
+    console.log("------------------------------");
+}
+
+// Fungsi sub-menu Kelola Barang
+async function kelolaBarang(): Promise<void> {
+    let kembali: boolean = false;
+
+    while (!kembali) {
+        tampilMenuKelolaBarang();
+        const pilihan: string = await tanya("Pilih sub-menu [1-3]: ");
+
+        switch (pilihan) {
+            case "1": {
+                tampilDaftarBarang();
+                break;
+            }
+            case "2": {
+                await menuTambahBarang();
+                break;
+            }
+            case "3": {
+                kembali = true;
+                break;
+            }
+            default: {
+                console.log("\nPilihan tidak valid. Silakan masukkan angka 1, 2, atau 3.");
+                break;
+            }
+        }
+    }
 }
 
 // Kerangka fungsi Transaksi
@@ -243,7 +318,7 @@ async function main(): Promise<void> {
         // Seleksi kondisi pilihan menu utama
         switch (pilihan) {
             case "1": {
-                kelolaBarang();
+                await kelolaBarang();
                 break;
             }
             case "2": {
