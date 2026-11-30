@@ -144,7 +144,23 @@ export function hitungTotalBayar(totalBelanja: number, persenPromo: number): num
 export function hitungKembalian(nominalBayar: number, totalBayar: number): number {
     return nominalBayar - totalBayar;
 }
+// ===== FITUR CREATE: LOGIKA TAMBAH BARANG =====
+// Fungsi membuat barang baru, memberi ID otomatis, lalu menyimpannya ke array daftarBarang
+export function tambahBarang(nama: string, kategori: string, harga: number, stok: number): Barang {
+    const barangBaru: Barang = {
+        id: nextIdBarang,
+        nama: nama,
+        kategori: kategori,
+        harga: harga,
+        stok: stok,
+        tersedia: stok > 0,
+    };
 
+    daftarBarang.push(barangBaru);
+    nextIdBarang++;
+
+    return barangBaru;
+}
 // 4. UTILITAS INPUT TERMINAL (READLINE)
 
 // Inisialisasi antarmuka readline untuk membaca input dari terminal
