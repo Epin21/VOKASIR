@@ -11,6 +11,6 @@
 
 | Nama | Akun GitHub | Fitur / Bagian Kode yang Dikerjakan | Link Pull Request Utama |
 |------|-------------|---------------------------------------|---------------------------|
-| Dhia Mirza Handhiono | @Mirzuw27| Menu utama Vokasir (loop & navigasi switch), fitur READ (daftar semua menu & detail menu by ID beserta harga setelah pajak), flowchart (Bab II) | https://github.com/Epin21/VOKASIR/pull/4 |
-| Melviano Putra Anugrah | @Epin21 | Setup repo, struktur data menu kantin (id, nama, kategori, harga, stok, status tersedia), data awal menu, fungsi validasi harga & stok, fitur CREATE (tambah menu baru), README & dokumentasi | https://github.com/Epin21/VOKASIR/pull/2 |
-| Ahmad Faris Abdurrasyid | @raysheet | Fungsi tampilan, fitur READ (semua data, detail per ID, ringkasan) dan fitur UPDATE | https://github.com/Epin21/VOKASIR/pull/3 |
+| Dhia Mirza Handhiono | @Mirzuw27| Validasi input fitur CREATE (validasi teks, konversi angka, dan cek duplikasi nama) | https://github.com/Epin21/VOKASIR/pull/4 |
+| Melviano Putra Anugrah | @Epin21 | Integrasi fitur CREATE ke menu (sub-menu Kelola Barang dan alur input tambah barang) | https://github.com/Epin21/VOKASIR/pull/2 |
+| Ahmad Faris Abdurrasyid | @raysheet | Logika fitur CREATE (pembuatan ID unik dan penyimpanan barang baru ke array) | https://github.com/Epin21/VOKASIR/pull/3 |
