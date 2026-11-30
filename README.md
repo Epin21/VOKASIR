@@ -11,6 +11,6 @@
 
 | Nama | Akun GitHub | Fitur / Bagian Kode yang Dikerjakan | Link Pull Request Utama |
 |------|-------------|---------------------------------------|---------------------------|
-| Dhia Mirza Handhiono | @Mirzuw27| Validasi input fitur CREATE (validasi teks, konversi angka, dan cek duplikasi nama) | https://github.com/Epin21/VOKASIR/pull/4 |
-| Melviano Putra Anugrah | @Epin21 | Integrasi fitur CREATE ke menu (sub-menu Kelola Barang dan alur input tambah barang) | https://github.com/Epin21/VOKASIR/pull/2 |
-| Ahmad Faris Abdurrasyid | @raysheet | Logika fitur CREATE (pembuatan ID unik dan penyimpanan barang baru ke array) | https://github.com/Epin21/VOKASIR/pull/3 |
+| Dhia Mirza Handhiono | @Mirzuw27| Validasi input fitur CREATE (validasi teks, konversi angka, dan cek duplikasi nama) | https://github.com/Epin21/VOKASIR/pull/6 |
+| Melviano Putra Anugrah | @Epin21 | Integrasi fitur CREATE ke menu (sub-menu Kelola Barang dan alur input tambah barang) | https://github.com/Epin21/VOKASIR/pull/7 |
+| Ahmad Faris Abdurrasyid | @raysheet | Logika fitur CREATE (pembuatan ID unik dan penyimpanan barang baru ke array) | https://github.com/Epin21/VOKASIR/pull/5 |
