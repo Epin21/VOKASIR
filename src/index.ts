@@ -325,6 +325,51 @@ function tampilMenuKelolaBarang(): void {
     console.log("==============================");
     console.log(" 1. Lihat Daftar Barang");
     console.log(" 2. Tambah Barang Baru (Create)");
+    console.log(" 3. Lihat Detail Barang (berdasarkan ID)");
+    console.log(" 4. Kembali ke Menu Utama");
+    console.log("------------------------------");
+}
+
+// Fungsi sub-menu Kelola Barang
+async function kelolaBarang(): Promise<void> {
+    let kembali: boolean = false;
+
+    while (!kembali) {
+        tampilMenuKelolaBarang();
+        const pilihan: string = await tanya("Pilih sub-menu [1-4]: ");
+
+        switch (pilihan) {
+            case "1": {
+                tampilDaftarBarang();
+                break;
+            }
+            case "2": {
+                await menuTambahBarang();
+                break;
+            }
+            case "3": {
+                await menuDetailBarang();
+                break;
+            }
+            case "4": {
+                kembali = true;
+                break;
+            }
+            default: {
+                console.log("\nPilihan tidak valid. Silakan masukkan angka 1, 2, 3, atau 4.");
+                break;
+            }
+        }
+    }
+}
+
+// Fungsi menampilkan pilihan sub-menu Kelola Barang
+function tampilMenuKelolaBarang(): void {
+    console.log("\n==============================");
+    console.log("      KELOLA BARANG");
+    console.log("==============================");
+    console.log(" 1. Lihat Daftar Barang");
+    console.log(" 2. Tambah Barang Baru (Create)");
     console.log(" 3. Kembali ke Menu Utama");
     console.log("------------------------------");
 }
