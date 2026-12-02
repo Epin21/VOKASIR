@@ -124,7 +124,30 @@ export function tampilDaftarBarang(): void {
         }
     }
 }
+// Fungsi validasi ID barang: harus bilangan bulat lebih dari 0
+export function validasiId(id: number): boolean {
+    return id > 0 && Number.isInteger(id);
+}
 
+// Fungsi mencari satu barang berdasarkan ID dengan find, mengembalikan undefined jika tidak ada
+export function cariBarangById(id: number): Barang | undefined {
+    return daftarBarang.find((barang: Barang): boolean => barang.id === id);
+}
+
+// Fungsi menampilkan detail lengkap satu barang
+export function tampilDetailBarang(barang: Barang): void {
+    const status: string = barang.tersedia ? "Ada" : "Habis";
+    const hargaFormat: string = "Rp " + barang.harga.toLocaleString("id-ID");
+
+    console.log("\n DETAIL BARANG");
+    console.log(" ------------------------------");
+    console.log(` ID        : ${barang.id}`);
+    console.log(` Nama      : ${barang.nama}`);
+    console.log(` Kategori  : ${barang.kategori}`);
+    console.log(` Harga     : ${hargaFormat}`);
+    console.log(` Stok      : ${barang.stok}`);
+    console.log(` Status    : ${status}`);
+}
 // Fungsi mencari barang berdasarkan kata kunci
 export function cariBarang(kataKunci: string): boolean {
     let ditemukan: boolean = false;
