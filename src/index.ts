@@ -276,6 +276,35 @@ export async function menuTambahBarang(): Promise<void> {
     console.log(`\n[Sukses] Barang "${barangBaru.nama}" (ID: ${barangBaru.id}) berhasil ditambahkan!`);
 }
 
+// Fungsi interaktif untuk melihat detail satu barang berdasarkan ID (Fitur READ)
+export async function menuDetailBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("   DETAIL BARANG (BY ID)");
+    console.log("==============================");
+
+    // Kasus tepi: tidak ada data barang sama sekali
+    if (daftarBarang.length === 0) {
+        console.log("\n[Info] Belum ada data barang yang tersimpan.");
+        return;
+    }
+
+    const inputId: string = await tanya("Masukkan ID Barang      : ");
+    const id: number = ubahKeAngka(inputId);
+    if (!validasiId(id)) {
+        console.log("\n[Gagal] ID tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+        return;
+    }
+
+    // Kasus tepi: ID valid tetapi tidak ada di daftar barang
+    const barang: Barang | undefined = cariBarangById(id);
+    if (barang === undefined) {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+        return;
+    }
+
+    tampilDetailBarang(barang);
+}
+
 // 5. KERANGKA FITUR & MENU UTAMA
 
 // Fungsi menampilkan pilihan menu utama VOKASIR
