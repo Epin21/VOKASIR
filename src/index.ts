@@ -150,33 +150,6 @@ export function cariBarang(kataKunci: string): boolean {
     return ditemukan;
 }
 
-
-
-// Fungsi mencari barang berdasarkan kata kunci
-export function cariBarang(kataKunci: string): boolean {
-    let ditemukan: boolean = false;
-    const keyword: string = kataKunci.toLowerCase();
-
-    for (let i: number = 0; i < daftarBarang.length; i++) {
-        const barang: Barang | undefined = daftarBarang[i];
-        if (
-            barang !== undefined &&
-            (barang.nama.toLowerCase().includes(keyword) ||
-                barang.kategori.toLowerCase().includes(keyword))
-        ) {
-            const hargaFormat: string = "Rp " + barang.harga.toLocaleString("id-ID");
-            console.log(` [${barang.id}] ${barang.nama} (${barang.kategori}) - ${hargaFormat} | Stok: ${barang.stok}`);
-            ditemukan = true;
-        }
-    }
-
-    if (!ditemukan) {
-        console.log(" Barang tidak ditemukan.");
-    }
-
-    return ditemukan;
-}
-
 // Fungsi menjumlahkan seluruh subtotal item di keranjang
 export function hitungTotal(items: KeranjangItem[]): number {
     let total: number = 0;
