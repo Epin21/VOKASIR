@@ -103,6 +103,13 @@ export function namaSudahAda(nama: string): boolean {
 // Fungsi menampilkan seluruh daftar barang
 export function tampilDaftarBarang(): void {
     console.log("\n DAFTAR BARANG KANTIN\n");
+
+    // Kasus tepi: tidak ada data barang yang bisa ditampilkan
+    if (daftarBarang.length === 0) {
+        console.log(" Belum ada data barang.");
+        return;
+    }
+
     console.log(" ID  Nama              Kategori   Harga        Stok  Status");
     console.log(" --  ----              --------   -----        ----  ------");
 
@@ -117,7 +124,30 @@ export function tampilDaftarBarang(): void {
         }
     }
 }
+// Fungsi validasi ID barang: harus bilangan bulat lebih dari 0
+export function validasiId(id: number): boolean {
+    return id > 0 && Number.isInteger(id);
+}
 
+// Fungsi mencari satu barang berdasarkan ID dengan find, mengembalikan undefined jika tidak ada
+export function cariBarangById(id: number): Barang | undefined {
+    return daftarBarang.find((barang: Barang): boolean => barang.id === id);
+}
+
+// Fungsi menampilkan detail lengkap satu barang
+export function tampilDetailBarang(barang: Barang): void {
+    const status: string = barang.tersedia ? "Ada" : "Habis";
+    const hargaFormat: string = "Rp " + barang.harga.toLocaleString("id-ID");
+
+    console.log("\n DETAIL BARANG");
+    console.log(" ------------------------------");
+    console.log(` ID        : ${barang.id}`);
+    console.log(` Nama      : ${barang.nama}`);
+    console.log(` Kategori  : ${barang.kategori}`);
+    console.log(` Harga     : ${hargaFormat}`);
+    console.log(` Stok      : ${barang.stok}`);
+    console.log(` Status    : ${status}`);
+}
 // Fungsi mencari barang berdasarkan kata kunci
 export function cariBarang(kataKunci: string): boolean {
     let ditemukan: boolean = false;
@@ -246,6 +276,35 @@ export async function menuTambahBarang(): Promise<void> {
     console.log(`\n[Sukses] Barang "${barangBaru.nama}" (ID: ${barangBaru.id}) berhasil ditambahkan!`);
 }
 
+// Fungsi interaktif untuk melihat detail satu barang berdasarkan ID (Fitur READ)
+export async function menuDetailBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("   DETAIL BARANG (BY ID)");
+    console.log("==============================");
+
+    // Kasus tepi: tidak ada data barang sama sekali
+    if (daftarBarang.length === 0) {
+        console.log("\n[Info] Belum ada data barang yang tersimpan.");
+        return;
+    }
+
+    const inputId: string = await tanya("Masukkan ID Barang      : ");
+    const id: number = ubahKeAngka(inputId);
+    if (!validasiId(id)) {
+        console.log("\n[Gagal] ID tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+        return;
+    }
+
+    // Kasus tepi: ID valid tetapi tidak ada di daftar barang
+    const barang: Barang | undefined = cariBarangById(id);
+    if (barang === undefined) {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+        return;
+    }
+
+    tampilDetailBarang(barang);
+}
+
 // 5. KERANGKA FITUR & MENU UTAMA
 
 // Fungsi menampilkan pilihan menu utama VOKASIR
@@ -257,6 +316,51 @@ function tampilMenu(): void {
     console.log(" 2. Transaksi");
     console.log(" 3. Keluar");
     console.log("------------------------------");
+}
+
+// Fungsi menampilkan pilihan sub-menu Kelola Barang
+function tampilMenuKelolaBarang(): void {
+    console.log("\n==============================");
+    console.log("      KELOLA BARANG");
+    console.log("==============================");
+    console.log(" 1. Lihat Daftar Barang");
+    console.log(" 2. Tambah Barang Baru (Create)");
+    console.log(" 3. Lihat Detail Barang (berdasarkan ID)");
+    console.log(" 4. Kembali ke Menu Utama");
+    console.log("------------------------------");
+}
+
+// Fungsi sub-menu Kelola Barang
+async function kelolaBarang(): Promise<void> {
+    let kembali: boolean = false;
+
+    while (!kembali) {
+        tampilMenuKelolaBarang();
+        const pilihan: string = await tanya("Pilih sub-menu [1-4]: ");
+
+        switch (pilihan) {
+            case "1": {
+                tampilDaftarBarang();
+                break;
+            }
+            case "2": {
+                await menuTambahBarang();
+                break;
+            }
+            case "3": {
+                await menuDetailBarang();
+                break;
+            }
+            case "4": {
+                kembali = true;
+                break;
+            }
+            default: {
+                console.log("\nPilihan tidak valid. Silakan masukkan angka 1, 2, 3, atau 4.");
+                break;
+            }
+        }
+    }
 }
 
 // Fungsi menampilkan pilihan sub-menu Kelola Barang
