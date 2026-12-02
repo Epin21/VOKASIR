@@ -103,6 +103,13 @@ export function namaSudahAda(nama: string): boolean {
 // Fungsi menampilkan seluruh daftar barang
 export function tampilDaftarBarang(): void {
     console.log("\n DAFTAR BARANG KANTIN\n");
+
+    // Kasus tepi: tidak ada data barang yang bisa ditampilkan
+    if (daftarBarang.length === 0) {
+        console.log(" Belum ada data barang.");
+        return;
+    }
+
     console.log(" ID  Nama              Kategori   Harga        Stok  Status");
     console.log(" --  ----              --------   -----        ----  ------");
 
