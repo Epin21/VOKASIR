@@ -366,6 +366,88 @@ export async function menuDetailBarang(): Promise<void> {
     tampilDetailBarang(barang);
 }
 
+// Fungsi interaktif untuk mengubah data barang berdasarkan ID (Fitur UPDATE)
+export async function menuUbahBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("       UBAH DATA BARANG");
+    console.log("==============================");
+
+    // Kasus tepi: tidak ada data barang sama sekali
+    if (daftarBarang.length === 0) {
+        console.log("\n[Info] Belum ada data barang yang bisa diubah.");
+        return;
+    }
+
+    const inputId: string = await tanya("Masukkan ID Barang      : ");
+    const id: number = ubahKeAngka(inputId);
+    if (!validasiId(id)) {
+        console.log("\n[Gagal] ID tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+        return;
+    }
+
+    // Kasus tepi: ID valid tetapi tidak ada di daftar barang
+    const barang: Barang | undefined = cariBarangById(id);
+    if (barang === undefined) {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+        return;
+    }
+
+    // Tampilkan nilai lama terlebih dahulu sebelum diubah
+    console.log("\n Data saat ini:");
+    tampilDetailBarang(barang);
+    console.log("\n Tekan Enter (kosongkan) jika kolom tidak ingin diubah.\n");
+
+    // Nilai awal = nilai lama, hanya berganti jika pengguna mengisi kolom
+    let namaBaru: string = barang.nama;
+    let kategoriBaru: string = barang.kategori;
+    let hargaBaru: number = barang.harga;
+    let stokBaru: number = barang.stok;
+
+    const inputNama: string = await tanya(`Nama Baru     [${barang.nama}] : `);
+    if (inputNama !== "") {
+        // Nama baru tidak boleh sama dengan barang lain
+        if (namaDipakaiBarangLain(inputNama, barang.id)) {
+            console.log(`\n[Gagal] Barang dengan nama "${inputNama}" sudah terdaftar!`);
+            return;
+        }
+        namaBaru = inputNama;
+    }
+
+    const inputKategori: string = await tanya(`Kategori Baru [${barang.kategori}] : `);
+    if (inputKategori !== "") {
+        kategoriBaru = inputKategori;
+    }
+
+    const inputHarga: string = await tanya(`Harga Baru    [${barang.harga}] : `);
+    if (inputHarga !== "") {
+        const harga: number = ubahKeAngka(inputHarga);
+        if (!validasiHarga(harga)) {
+            console.log("\n[Gagal] Harga tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+            return;
+        }
+        hargaBaru = harga;
+    }
+
+    const inputStok: string = await tanya(`Stok Baru     [${barang.stok}] : `);
+    if (inputStok !== "") {
+        const stok: number = ubahKeAngka(inputStok);
+        if (!validasiStok(stok)) {
+            console.log("\n[Gagal] Stok tidak valid! Harus berupa angka bilangan bulat 0 atau lebih.");
+            return;
+        }
+        stokBaru = stok;
+    }
+
+    // Semua input lolos validasi, baru data benar-benar diubah
+    const berhasil: boolean = ubahBarang(id, namaBaru, kategoriBaru, hargaBaru, stokBaru);
+    if (berhasil) {
+        console.log(`\n[Sukses] Barang dengan ID ${id} berhasil diubah!`);
+        tampilDetailBarang(barang);
+    } else {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+    }
+}
+
 // 5. KERANGKA FITUR & MENU UTAMA
 
 // Fungsi menampilkan pilihan menu utama VOKASIR
