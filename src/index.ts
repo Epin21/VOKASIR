@@ -218,6 +218,67 @@ export function tambahBarang(nama: string, kategori: string, harga: number, stok
 
     return barangBaru;
 }
+
+// ===== FITUR UPDATE & DELETE: LOGIKA UBAH DAN HAPUS BARANG =====
+
+// Fungsi mencari posisi (index) barang di array dengan findIndex, mengembalikan -1 jika tidak ada
+export function cariIndexBarang(id: number): number {
+    return daftarBarang.findIndex((barang: Barang): boolean => barang.id === id);
+}
+
+// Fungsi mengecek apakah nama sudah dipakai barang LAIN (barang dengan ID idAbaikan tidak dihitung)
+export function namaDipakaiBarangLain(nama: string, idAbaikan: number): boolean {
+    const namaCari: string = nama.trim().toLowerCase();
+
+    // Periksa setiap barang, lewati barang yang sedang diubah itu sendiri
+    for (const barang of daftarBarang) {
+        if (barang.id !== idAbaikan && barang.nama.toLowerCase() === namaCari) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Fungsi validasi jawaban konfirmasi: hanya boleh Y atau N (huruf besar/kecil dianggap sama)
+export function validasiKonfirmasi(jawaban: string): boolean {
+    const bersih: string = jawaban.trim().toLowerCase();
+    return bersih === "y" || bersih === "n";
+}
+
+// Fungsi mengubah data barang berdasarkan ID, mengembalikan false jika ID tidak ditemukan
+export function ubahBarang(id: number, nama: string, kategori: string, harga: number, stok: number): boolean {
+    const index: number = cariIndexBarang(id);
+    const barang: Barang | undefined = daftarBarang[index];
+
+    // Kasus tepi: ID tidak ada di dalam array
+    if (index === -1 || barang === undefined) {
+        return false;
+    }
+
+    // Timpa nilai lama dengan nilai baru, status tersedia mengikuti stok
+    barang.nama = nama;
+    barang.kategori = kategori;
+    barang.harga = harga;
+    barang.stok = stok;
+    barang.tersedia = stok > 0;
+
+    return true;
+}
+
+// Fungsi menghapus barang berdasarkan ID dengan splice, mengembalikan barang yang dihapus (undefined jika ID tidak ada)
+export function hapusBarang(id: number): Barang | undefined {
+    const index: number = cariIndexBarang(id);
+
+    // Kasus tepi: ID tidak ada di dalam array
+    if (index === -1) {
+        return undefined;
+    }
+
+    // splice(index, 1) membuang tepat satu elemen sehingga array tetap konsisten
+    const terhapus: Barang[] = daftarBarang.splice(index, 1);
+    return terhapus[0];
+}
 // 4. UTILITAS INPUT TERMINAL (READLINE)
 
 // Inisialisasi antarmuka readline untuk membaca input dari terminal
@@ -305,6 +366,88 @@ export async function menuDetailBarang(): Promise<void> {
     tampilDetailBarang(barang);
 }
 
+// Fungsi interaktif untuk mengubah data barang berdasarkan ID (Fitur UPDATE)
+export async function menuUbahBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("       UBAH DATA BARANG");
+    console.log("==============================");
+
+    // Kasus tepi: tidak ada data barang sama sekali
+    if (daftarBarang.length === 0) {
+        console.log("\n[Info] Belum ada data barang yang bisa diubah.");
+        return;
+    }
+
+    const inputId: string = await tanya("Masukkan ID Barang      : ");
+    const id: number = ubahKeAngka(inputId);
+    if (!validasiId(id)) {
+        console.log("\n[Gagal] ID tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+        return;
+    }
+
+    // Kasus tepi: ID valid tetapi tidak ada di daftar barang
+    const barang: Barang | undefined = cariBarangById(id);
+    if (barang === undefined) {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+        return;
+    }
+
+    // Tampilkan nilai lama terlebih dahulu sebelum diubah
+    console.log("\n Data saat ini:");
+    tampilDetailBarang(barang);
+    console.log("\n Tekan Enter (kosongkan) jika kolom tidak ingin diubah.\n");
+
+    // Nilai awal = nilai lama, hanya berganti jika pengguna mengisi kolom
+    let namaBaru: string = barang.nama;
+    let kategoriBaru: string = barang.kategori;
+    let hargaBaru: number = barang.harga;
+    let stokBaru: number = barang.stok;
+
+    const inputNama: string = await tanya(`Nama Baru     [${barang.nama}] : `);
+    if (inputNama !== "") {
+        // Nama baru tidak boleh sama dengan barang lain
+        if (namaDipakaiBarangLain(inputNama, barang.id)) {
+            console.log(`\n[Gagal] Barang dengan nama "${inputNama}" sudah terdaftar!`);
+            return;
+        }
+        namaBaru = inputNama;
+    }
+
+    const inputKategori: string = await tanya(`Kategori Baru [${barang.kategori}] : `);
+    if (inputKategori !== "") {
+        kategoriBaru = inputKategori;
+    }
+
+    const inputHarga: string = await tanya(`Harga Baru    [${barang.harga}] : `);
+    if (inputHarga !== "") {
+        const harga: number = ubahKeAngka(inputHarga);
+        if (!validasiHarga(harga)) {
+            console.log("\n[Gagal] Harga tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+            return;
+        }
+        hargaBaru = harga;
+    }
+
+    const inputStok: string = await tanya(`Stok Baru     [${barang.stok}] : `);
+    if (inputStok !== "") {
+        const stok: number = ubahKeAngka(inputStok);
+        if (!validasiStok(stok)) {
+            console.log("\n[Gagal] Stok tidak valid! Harus berupa angka bilangan bulat 0 atau lebih.");
+            return;
+        }
+        stokBaru = stok;
+    }
+
+    // Semua input lolos validasi, baru data benar-benar diubah
+    const berhasil: boolean = ubahBarang(id, namaBaru, kategoriBaru, hargaBaru, stokBaru);
+    if (berhasil) {
+        console.log(`\n[Sukses] Barang dengan ID ${id} berhasil diubah!`);
+        tampilDetailBarang(barang);
+    } else {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+    }
+}
+
 // 5. KERANGKA FITUR & MENU UTAMA
 
 // Fungsi menampilkan pilihan menu utama VOKASIR
@@ -318,6 +461,57 @@ function tampilMenu(): void {
     console.log("------------------------------");
 }
 
+// Fungsi interaktif untuk menghapus barang berdasarkan ID dengan konfirmasi Y/N (Fitur DELETE)
+export async function menuHapusBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("        HAPUS BARANG");
+    console.log("==============================");
+
+    // Kasus tepi: tidak ada data barang sama sekali
+    if (daftarBarang.length === 0) {
+        console.log("\n[Info] Belum ada data barang yang bisa dihapus.");
+        return;
+    }
+
+    const inputId: string = await tanya("Masukkan ID Barang      : ");
+    const id: number = ubahKeAngka(inputId);
+    if (!validasiId(id)) {
+        console.log("\n[Gagal] ID tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+        return;
+    }
+
+    // Kasus tepi: ID valid tetapi tidak ada di daftar barang
+    const barang: Barang | undefined = cariBarangById(id);
+    if (barang === undefined) {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+        return;
+    }
+
+    // Tampilkan data yang akan dihapus agar pengguna tidak salah hapus
+    tampilDetailBarang(barang);
+
+    // Ulangi pertanyaan sampai pengguna menjawab Y atau N
+    let jawaban: string = await tanya(`\nYakin ingin menghapus "${barang.nama}"? (Y/N): `);
+    while (!validasiKonfirmasi(jawaban)) {
+        console.log("[Gagal] Jawaban tidak valid! Ketik Y untuk ya atau N untuk tidak.");
+        jawaban = await tanya("Yakin ingin menghapus? (Y/N): ");
+    }
+
+    // Jawaban N: batalkan penghapusan, data tidak berubah
+    if (jawaban.toLowerCase() === "n") {
+        console.log("\n[Info] Penghapusan dibatalkan.");
+        return;
+    }
+
+    // Jawaban Y: hapus barang dari array
+    const terhapus: Barang | undefined = hapusBarang(id);
+    if (terhapus !== undefined) {
+        console.log(`\n[Sukses] Barang "${terhapus.nama}" (ID: ${terhapus.id}) berhasil dihapus!`);
+    } else {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+    }
+}
+
 // Fungsi menampilkan pilihan sub-menu Kelola Barang
 function tampilMenuKelolaBarang(): void {
     console.log("\n==============================");
@@ -326,7 +520,9 @@ function tampilMenuKelolaBarang(): void {
     console.log(" 1. Lihat Daftar Barang");
     console.log(" 2. Tambah Barang Baru (Create)");
     console.log(" 3. Lihat Detail Barang (berdasarkan ID)");
-    console.log(" 4. Kembali ke Menu Utama");
+    console.log(" 4. Ubah Data Barang (Update)");
+    console.log(" 5. Hapus Barang (Delete)");
+    console.log(" 6. Kembali ke Menu Utama");
     console.log("------------------------------");
 }
 
@@ -336,7 +532,7 @@ async function kelolaBarang(): Promise<void> {
 
     while (!kembali) {
         tampilMenuKelolaBarang();
-        const pilihan: string = await tanya("Pilih sub-menu [1-4]: ");
+        const pilihan: string = await tanya("Pilih sub-menu [1-6]: ");
 
         switch (pilihan) {
             case "1": {
@@ -352,11 +548,19 @@ async function kelolaBarang(): Promise<void> {
                 break;
             }
             case "4": {
+                await menuUbahBarang();
+                break;
+            }
+            case "5": {
+                await menuHapusBarang();
+                break;
+            }
+            case "6": {
                 kembali = true;
                 break;
             }
             default: {
-                console.log("\nPilihan tidak valid. Silakan masukkan angka 1, 2, 3, atau 4.");
+                console.log("\nPilihan tidak valid. Silakan masukkan angka 1 sampai 6.");
                 break;
             }
         }
