@@ -218,6 +218,67 @@ export function tambahBarang(nama: string, kategori: string, harga: number, stok
 
     return barangBaru;
 }
+
+// ===== FITUR UPDATE & DELETE: LOGIKA UBAH DAN HAPUS BARANG =====
+
+// Fungsi mencari posisi (index) barang di array dengan findIndex, mengembalikan -1 jika tidak ada
+export function cariIndexBarang(id: number): number {
+    return daftarBarang.findIndex((barang: Barang): boolean => barang.id === id);
+}
+
+// Fungsi mengecek apakah nama sudah dipakai barang LAIN (barang dengan ID idAbaikan tidak dihitung)
+export function namaDipakaiBarangLain(nama: string, idAbaikan: number): boolean {
+    const namaCari: string = nama.trim().toLowerCase();
+
+    // Periksa setiap barang, lewati barang yang sedang diubah itu sendiri
+    for (const barang of daftarBarang) {
+        if (barang.id !== idAbaikan && barang.nama.toLowerCase() === namaCari) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Fungsi validasi jawaban konfirmasi: hanya boleh Y atau N (huruf besar/kecil dianggap sama)
+export function validasiKonfirmasi(jawaban: string): boolean {
+    const bersih: string = jawaban.trim().toLowerCase();
+    return bersih === "y" || bersih === "n";
+}
+
+// Fungsi mengubah data barang berdasarkan ID, mengembalikan false jika ID tidak ditemukan
+export function ubahBarang(id: number, nama: string, kategori: string, harga: number, stok: number): boolean {
+    const index: number = cariIndexBarang(id);
+    const barang: Barang | undefined = daftarBarang[index];
+
+    // Kasus tepi: ID tidak ada di dalam array
+    if (index === -1 || barang === undefined) {
+        return false;
+    }
+
+    // Timpa nilai lama dengan nilai baru, status tersedia mengikuti stok
+    barang.nama = nama;
+    barang.kategori = kategori;
+    barang.harga = harga;
+    barang.stok = stok;
+    barang.tersedia = stok > 0;
+
+    return true;
+}
+
+// Fungsi menghapus barang berdasarkan ID dengan splice, mengembalikan barang yang dihapus (undefined jika ID tidak ada)
+export function hapusBarang(id: number): Barang | undefined {
+    const index: number = cariIndexBarang(id);
+
+    // Kasus tepi: ID tidak ada di dalam array
+    if (index === -1) {
+        return undefined;
+    }
+
+    // splice(index, 1) membuang tepat satu elemen sehingga array tetap konsisten
+    const terhapus: Barang[] = daftarBarang.splice(index, 1);
+    return terhapus[0];
+}
 // 4. UTILITAS INPUT TERMINAL (READLINE)
 
 // Inisialisasi antarmuka readline untuk membaca input dari terminal
