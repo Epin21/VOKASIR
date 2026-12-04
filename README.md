@@ -11,6 +11,6 @@
 
 | Nama | Akun GitHub | Fitur / Bagian Kode yang Dikerjakan | Link Pull Request Utama |
 |------|-------------|---------------------------------------|---------------------------|
-| Dhia Mirza Handhiono | @Mirzuw27| Fitur DELETE: menu hapus barang dengan konfirmasi Y/N (`menuHapusBarang`) dan penambahan menu Ubah/Hapus di sub-menu Kelola Barang | https://github.com/Epin21/VOKASIR/pull/10 |
-| Melviano Putra Anugrah | @Epin21 | Fitur UPDATE: menu ubah data barang berdasarkan ID (`menuUbahBarang`) beserta validasi input baru | https://github.com/Epin21/VOKASIR/pull/11 |
-| Ahmad Faris Abdurrasyid | @raysheet | Logika UPDATE & DELETE: `cariIndexBarang` (findIndex), `namaDipakaiBarangLain`, `validasiKonfirmasi`, `ubahBarang`, dan `hapusBarang` (splice)  | https://github.com/Epin21/VOKASIR/pull/9 |
+| Dhia Mirza Handhiono | @Mirzuw27| Fitur DELETE: menu hapus barang dengan konfirmasi Y/N (`menuHapusBarang`) dan penambahan menu Ubah/Hapus di sub-menu Kelola Barang | https://github.com/Epin21/VOKASIR/pull/17 |
+| Melviano Putra Anugrah | @Epin21 | Fitur UPDATE: menu ubah data barang berdasarkan ID (`menuUbahBarang`) beserta validasi input baru | https://github.com/Epin21/VOKASIR/pull/16 |
+| Ahmad Faris Abdurrasyid | @raysheet | Logika UPDATE & DELETE: `cariIndexBarang` (findIndex), `namaDipakaiBarangLain`, `validasiKonfirmasi`, `ubahBarang`, dan `hapusBarang` (splice)  | https://github.com/Epin21/VOKASIR/pull/15 |
