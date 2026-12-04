@@ -318,6 +318,57 @@ function tampilMenu(): void {
     console.log("------------------------------");
 }
 
+// Fungsi interaktif untuk menghapus barang berdasarkan ID dengan konfirmasi Y/N (Fitur DELETE)
+export async function menuHapusBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("        HAPUS BARANG");
+    console.log("==============================");
+
+    // Kasus tepi: tidak ada data barang sama sekali
+    if (daftarBarang.length === 0) {
+        console.log("\n[Info] Belum ada data barang yang bisa dihapus.");
+        return;
+    }
+
+    const inputId: string = await tanya("Masukkan ID Barang      : ");
+    const id: number = ubahKeAngka(inputId);
+    if (!validasiId(id)) {
+        console.log("\n[Gagal] ID tidak valid! Harus berupa angka bilangan bulat lebih dari 0.");
+        return;
+    }
+
+    // Kasus tepi: ID valid tetapi tidak ada di daftar barang
+    const barang: Barang | undefined = cariBarangById(id);
+    if (barang === undefined) {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+        return;
+    }
+
+    // Tampilkan data yang akan dihapus agar pengguna tidak salah hapus
+    tampilDetailBarang(barang);
+
+    // Ulangi pertanyaan sampai pengguna menjawab Y atau N
+    let jawaban: string = await tanya(`\nYakin ingin menghapus "${barang.nama}"? (Y/N): `);
+    while (!validasiKonfirmasi(jawaban)) {
+        console.log("[Gagal] Jawaban tidak valid! Ketik Y untuk ya atau N untuk tidak.");
+        jawaban = await tanya("Yakin ingin menghapus? (Y/N): ");
+    }
+
+    // Jawaban N: batalkan penghapusan, data tidak berubah
+    if (jawaban.toLowerCase() === "n") {
+        console.log("\n[Info] Penghapusan dibatalkan.");
+        return;
+    }
+
+    // Jawaban Y: hapus barang dari array
+    const terhapus: Barang | undefined = hapusBarang(id);
+    if (terhapus !== undefined) {
+        console.log(`\n[Sukses] Barang "${terhapus.nama}" (ID: ${terhapus.id}) berhasil dihapus!`);
+    } else {
+        console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
+    }
+}
+
 // Fungsi menampilkan pilihan sub-menu Kelola Barang
 function tampilMenuKelolaBarang(): void {
     console.log("\n==============================");
@@ -326,7 +377,9 @@ function tampilMenuKelolaBarang(): void {
     console.log(" 1. Lihat Daftar Barang");
     console.log(" 2. Tambah Barang Baru (Create)");
     console.log(" 3. Lihat Detail Barang (berdasarkan ID)");
-    console.log(" 4. Kembali ke Menu Utama");
+    console.log(" 4. Ubah Data Barang (Update)");
+    console.log(" 5. Hapus Barang (Delete)");
+    console.log(" 6. Kembali ke Menu Utama");
     console.log("------------------------------");
 }
 
@@ -336,7 +389,7 @@ async function kelolaBarang(): Promise<void> {
 
     while (!kembali) {
         tampilMenuKelolaBarang();
-        const pilihan: string = await tanya("Pilih sub-menu [1-4]: ");
+        const pilihan: string = await tanya("Pilih sub-menu [1-6]: ");
 
         switch (pilihan) {
             case "1": {
@@ -352,11 +405,19 @@ async function kelolaBarang(): Promise<void> {
                 break;
             }
             case "4": {
+                await menuUbahBarang();
+                break;
+            }
+            case "5": {
+                await menuHapusBarang();
+                break;
+            }
+            case "6": {
                 kembali = true;
                 break;
             }
             default: {
-                console.log("\nPilihan tidak valid. Silakan masukkan angka 1, 2, 3, atau 4.");
+                console.log("\nPilihan tidak valid. Silakan masukkan angka 1 sampai 6.");
                 break;
             }
         }
