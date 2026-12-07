@@ -148,29 +148,51 @@ export function tampilDetailBarang(barang: Barang): void {
     console.log(` Stok      : ${barang.stok}`);
     console.log(` Status    : ${status}`);
 }
-// Fungsi mencari barang berdasarkan kata kunci
-export function cariBarang(kataKunci: string): boolean {
-    let ditemukan: boolean = false;
-    const keyword: string = kataKunci.toLowerCase();
+// ===== FITUR SEARCH: LOGIKA PENCARIAN DAN FILTER =====
 
-    for (let i: number = 0; i < daftarBarang.length; i++) {
-        const barang: Barang | undefined = daftarBarang[i];
-        if (
-            barang !== undefined &&
-            (barang.nama.toLowerCase().includes(keyword) ||
-                barang.kategori.toLowerCase().includes(keyword))
-        ) {
-            const hargaFormat: string = "Rp " + barang.harga.toLocaleString("id-ID");
-            console.log(` [${barang.id}] ${barang.nama} (${barang.kategori}) - ${hargaFormat} | Stok: ${barang.stok}`);
-            ditemukan = true;
+// Fungsi mencari barang berdasarkan kata kunci pada nama atau kategori (tidak sensitif huruf besar/kecil)
+// Kata kunci kosong berarti semua barang ikut terambil
+export function cariBarangByKataKunci(kataKunci: string): Barang[] {
+    const keyword: string = kataKunci.trim().toLowerCase();
+
+    // filter() menyaring array dan mengembalikan array baru berisi barang yang cocok saja
+    return daftarBarang.filter((barang: Barang): boolean => {
+        return barang.nama.toLowerCase().includes(keyword) || barang.kategori.toLowerCase().includes(keyword);
+    });
+}
+
+// Fungsi menyaring daftar barang berdasarkan kategori (huruf besar/kecil dianggap sama)
+export function filterByKategori(daftar: Barang[], kategori: string): Barang[] {
+    const kategoriCari: string = kategori.trim().toLowerCase();
+
+    return daftar.filter((barang: Barang): boolean => barang.kategori.toLowerCase() === kategoriCari);
+}
+
+// Fungsi menyaring daftar barang berdasarkan rentang harga (batas minimum dan maksimum ikut dihitung)
+export function filterByRentangHarga(daftar: Barang[], hargaMin: number, hargaMax: number): Barang[] {
+    return daftar.filter((barang: Barang): boolean => barang.harga >= hargaMin && barang.harga <= hargaMax);
+}
+
+// Fungsi menyaring daftar barang berdasarkan status ketersediaan (true = tersedia, false = habis)
+export function filterByStatus(daftar: Barang[], tersedia: boolean): Barang[] {
+    return daftar.filter((barang: Barang): boolean => barang.tersedia === tersedia);
+}
+
+// Fungsi mengambil daftar kategori unik yang ada pada data barang
+export function ambilDaftarKategori(): string[] {
+    const hasil: string[] = [];
+
+    // Telusuri semua barang, simpan kategori yang belum pernah dicatat
+    for (const barang of daftarBarang) {
+        const sudahAda: boolean = hasil.some(
+            (kategori: string): boolean => kategori.toLowerCase() === barang.kategori.toLowerCase()
+        );
+        if (!sudahAda) {
+            hasil.push(barang.kategori);
         }
     }
 
-    if (!ditemukan) {
-        console.log(" Barang tidak ditemukan.");
-    }
-
-    return ditemukan;
+    return hasil;
 }
 
 // Fungsi menjumlahkan seluruh subtotal item di keranjang
