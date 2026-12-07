@@ -223,6 +223,89 @@ export function hitungTotalBayar(totalBelanja: number, persenPromo: number): num
 export function hitungKembalian(nominalBayar: number, totalBayar: number): number {
     return nominalBayar - totalBayar;
 }
+
+// ===== FITUR SEARCH: TAMPILAN HASIL DAN RINGKASAN =====
+
+// Struktur data ringkasan statistik dari hasil pencarian
+export interface RingkasanHasil {
+    totalStok: number;
+    jumlahTersedia: number;
+    nilaiPersediaan: number;
+    rataRataHarga: number;
+}
+
+// Fungsi menghitung ringkasan (total stok, jumlah tersedia, nilai persediaan, rata-rata harga) dari hasil pencarian
+export function hitungRingkasanHasil(hasil: Barang[]): RingkasanHasil {
+    let totalStok: number = 0;
+    let totalHarga: number = 0;
+    let nilaiPersediaan: number = 0;
+    let jumlahTersedia: number = hasil.length;
+
+    for (const barang of hasil) {
+        totalStok += barang.stok;
+        totalHarga += barang.harga;
+
+        // Nilai persediaan satu barang = harga dikali stok
+        let nilaiBarang: number = barang.harga;
+        nilaiBarang *= barang.stok;
+        nilaiPersediaan += nilaiBarang;
+
+        // Barang yang habis dikurangkan dari jumlah barang tersedia
+        if (!barang.tersedia) {
+            jumlahTersedia -= 1;
+        }
+    }
+
+    // Kasus tepi: rata-rata hanya dihitung jika ada data (hindari pembagian dengan nol)
+    let rataRataHarga: number = 0;
+    if (hasil.length > 0) {
+        rataRataHarga = totalHarga;
+        rataRataHarga /= hasil.length;
+        rataRataHarga = Math.floor(rataRataHarga);
+        // Operator modulus: bulatkan ke bawah menjadi kelipatan Rp 100
+        rataRataHarga -= rataRataHarga % 100;
+    }
+
+    return { totalStok, jumlahTersedia, nilaiPersediaan, rataRataHarga };
+}
+
+// Fungsi menampilkan hasil pencarian: jumlah hasil, tabel barang, dan ringkasan (atau pesan jika tidak ditemukan)
+export function tampilHasilPencarian(hasil: Barang[], kataKunci: string, keteranganFilter: string): void {
+    const tampilKunci: string = kataKunci === "" ? "(semua barang)" : `"${kataKunci}"`;
+
+    console.log("\n HASIL PENCARIAN");
+    console.log(` Kata kunci : ${tampilKunci}`);
+    console.log(` Filter     : ${keteranganFilter}`);
+
+    // Kasus tepi: tidak ada barang yang cocok dengan kata kunci dan filter
+    if (hasil.length === 0) {
+        console.log("\n [Info] Barang tidak ditemukan. Coba ubah kata kunci atau filter.");
+        return;
+    }
+
+    console.log(`\n Ditemukan ${hasil.length} barang:\n`);
+    console.log(" No  ID  Nama              Kategori   Harga        Stok  Status");
+    console.log(" --  --  ----              --------   -----        ----  ------");
+
+    // forEach menelusuri hasil dan mencetak satu baris untuk setiap barang
+    hasil.forEach((barang: Barang, urutan: number): void => {
+        const status: string = barang.tersedia ? "Ada" : "Habis";
+        const hargaFormat: string = "Rp " + barang.harga.toLocaleString("id-ID");
+        console.log(
+            ` ${String(urutan + 1).padEnd(3)} ${String(barang.id).padEnd(3)} ${barang.nama.padEnd(17)} ${barang.kategori.padEnd(10)} ${hargaFormat.padEnd(12)} ${String(barang.stok).padStart(4)}  ${status}`
+        );
+    });
+
+    // Tampilkan ringkasan statistik dari seluruh hasil
+    const ringkasan: RingkasanHasil = hitungRingkasanHasil(hasil);
+    console.log("\n RINGKASAN HASIL");
+    console.log(" ------------------------------");
+    console.log(` Jumlah hasil     : ${hasil.length} barang (${ringkasan.jumlahTersedia} tersedia)`);
+    console.log(` Total stok       : ${ringkasan.totalStok}`);
+    console.log(` Rata-rata harga  : Rp ${ringkasan.rataRataHarga.toLocaleString("id-ID")}`);
+    console.log(` Nilai persediaan : Rp ${ringkasan.nilaiPersediaan.toLocaleString("id-ID")}`);
+}
+
 // ===== FITUR CREATE: LOGIKA TAMBAH BARANG =====
 // Fungsi membuat barang baru, memberi ID otomatis, lalu menyimpannya ke array daftarBarang
 export function tambahBarang(nama: string, kategori: string, harga: number, stok: number): Barang {
