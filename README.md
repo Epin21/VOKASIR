@@ -11,6 +11,6 @@
 
 | Nama | Akun GitHub | Fitur / Bagian Kode yang Dikerjakan | Link Pull Request Utama |
 |------|-------------|---------------------------------------|---------------------------|
-| Dhia Mirza Handhiono | @Mirzuw27| Fitur DELETE: menu hapus barang dengan konfirmasi Y/N (`menuHapusBarang`) dan penambahan menu Ubah/Hapus di sub-menu Kelola Barang | https://github.com/Epin21/VOKASIR/pull/17 |
-| Melviano Putra Anugrah | @Epin21 | Fitur UPDATE: menu ubah data barang berdasarkan ID (`menuUbahBarang`) beserta validasi input baru | https://github.com/Epin21/VOKASIR/pull/16 |
-| Ahmad Faris Abdurrasyid | @raysheet | Logika UPDATE & DELETE: `cariIndexBarang` (findIndex), `namaDipakaiBarangLain`, `validasiKonfirmasi`, `ubahBarang`, dan `hapusBarang` (splice)  | https://github.com/Epin21/VOKASIR/pull/15 |
+| Dhia Mirza Handhiono | @Mirzuw27| Fitur DELETE (menuHapusBarang, konfirmasi Y/N) dan tampilan hasil Search: hitungRingkasanHasil, tampilHasilPencarian | https://github.com/Epin21/VOKASIR/pull/20 |
+| Melviano Putra Anugrah | @Epin21 | Fitur UPDATE (menuUbahBarang) dan menu Search (menuCariBarang) beserta sambungannya ke sub-menu Kelola Barang | https://github.com/Epin21/VOKASIR/pull/21 |
+| Ahmad Faris Abdurrasyid | @raysheet | Logika UPDATE, DELETE & SEARCH: cariIndexBarang (findIndex), namaDipakaiBarangLain, validasiKonfirmasi, ubahBarang, hapusBarang (splice), serta cariBarangByKataKunci, filterByKategori, filterByRentangHarga, filterByStatus (filter)  | https://github.com/Epin21/VOKASIR/pull/19 |
