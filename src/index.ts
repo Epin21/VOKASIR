@@ -148,29 +148,51 @@ export function tampilDetailBarang(barang: Barang): void {
     console.log(` Stok      : ${barang.stok}`);
     console.log(` Status    : ${status}`);
 }
-// Fungsi mencari barang berdasarkan kata kunci
-export function cariBarang(kataKunci: string): boolean {
-    let ditemukan: boolean = false;
-    const keyword: string = kataKunci.toLowerCase();
+// ===== FITUR SEARCH: LOGIKA PENCARIAN DAN FILTER =====
 
-    for (let i: number = 0; i < daftarBarang.length; i++) {
-        const barang: Barang | undefined = daftarBarang[i];
-        if (
-            barang !== undefined &&
-            (barang.nama.toLowerCase().includes(keyword) ||
-                barang.kategori.toLowerCase().includes(keyword))
-        ) {
-            const hargaFormat: string = "Rp " + barang.harga.toLocaleString("id-ID");
-            console.log(` [${barang.id}] ${barang.nama} (${barang.kategori}) - ${hargaFormat} | Stok: ${barang.stok}`);
-            ditemukan = true;
+// Fungsi mencari barang berdasarkan kata kunci pada nama atau kategori (tidak sensitif huruf besar/kecil)
+// Kata kunci kosong berarti semua barang ikut terambil
+export function cariBarangByKataKunci(kataKunci: string): Barang[] {
+    const keyword: string = kataKunci.trim().toLowerCase();
+
+    // filter() menyaring array dan mengembalikan array baru berisi barang yang cocok saja
+    return daftarBarang.filter((barang: Barang): boolean => {
+        return barang.nama.toLowerCase().includes(keyword) || barang.kategori.toLowerCase().includes(keyword);
+    });
+}
+
+// Fungsi menyaring daftar barang berdasarkan kategori (huruf besar/kecil dianggap sama)
+export function filterByKategori(daftar: Barang[], kategori: string): Barang[] {
+    const kategoriCari: string = kategori.trim().toLowerCase();
+
+    return daftar.filter((barang: Barang): boolean => barang.kategori.toLowerCase() === kategoriCari);
+}
+
+// Fungsi menyaring daftar barang berdasarkan rentang harga (batas minimum dan maksimum ikut dihitung)
+export function filterByRentangHarga(daftar: Barang[], hargaMin: number, hargaMax: number): Barang[] {
+    return daftar.filter((barang: Barang): boolean => barang.harga >= hargaMin && barang.harga <= hargaMax);
+}
+
+// Fungsi menyaring daftar barang berdasarkan status ketersediaan (true = tersedia, false = habis)
+export function filterByStatus(daftar: Barang[], tersedia: boolean): Barang[] {
+    return daftar.filter((barang: Barang): boolean => barang.tersedia === tersedia);
+}
+
+// Fungsi mengambil daftar kategori unik yang ada pada data barang
+export function ambilDaftarKategori(): string[] {
+    const hasil: string[] = [];
+
+    // Telusuri semua barang, simpan kategori yang belum pernah dicatat
+    for (const barang of daftarBarang) {
+        const sudahAda: boolean = hasil.some(
+            (kategori: string): boolean => kategori.toLowerCase() === barang.kategori.toLowerCase()
+        );
+        if (!sudahAda) {
+            hasil.push(barang.kategori);
         }
     }
 
-    if (!ditemukan) {
-        console.log(" Barang tidak ditemukan.");
-    }
-
-    return ditemukan;
+    return hasil;
 }
 
 // Fungsi menjumlahkan seluruh subtotal item di keranjang
@@ -201,6 +223,89 @@ export function hitungTotalBayar(totalBelanja: number, persenPromo: number): num
 export function hitungKembalian(nominalBayar: number, totalBayar: number): number {
     return nominalBayar - totalBayar;
 }
+
+// ===== FITUR SEARCH: TAMPILAN HASIL DAN RINGKASAN =====
+
+// Struktur data ringkasan statistik dari hasil pencarian
+export interface RingkasanHasil {
+    totalStok: number;
+    jumlahTersedia: number;
+    nilaiPersediaan: number;
+    rataRataHarga: number;
+}
+
+// Fungsi menghitung ringkasan (total stok, jumlah tersedia, nilai persediaan, rata-rata harga) dari hasil pencarian
+export function hitungRingkasanHasil(hasil: Barang[]): RingkasanHasil {
+    let totalStok: number = 0;
+    let totalHarga: number = 0;
+    let nilaiPersediaan: number = 0;
+    let jumlahTersedia: number = hasil.length;
+
+    for (const barang of hasil) {
+        totalStok += barang.stok;
+        totalHarga += barang.harga;
+
+        // Nilai persediaan satu barang = harga dikali stok
+        let nilaiBarang: number = barang.harga;
+        nilaiBarang *= barang.stok;
+        nilaiPersediaan += nilaiBarang;
+
+        // Barang yang habis dikurangkan dari jumlah barang tersedia
+        if (!barang.tersedia) {
+            jumlahTersedia -= 1;
+        }
+    }
+
+    // Kasus tepi: rata-rata hanya dihitung jika ada data (hindari pembagian dengan nol)
+    let rataRataHarga: number = 0;
+    if (hasil.length > 0) {
+        rataRataHarga = totalHarga;
+        rataRataHarga /= hasil.length;
+        rataRataHarga = Math.floor(rataRataHarga);
+        // Operator modulus: bulatkan ke bawah menjadi kelipatan Rp 100
+        rataRataHarga -= rataRataHarga % 100;
+    }
+
+    return { totalStok, jumlahTersedia, nilaiPersediaan, rataRataHarga };
+}
+
+// Fungsi menampilkan hasil pencarian: jumlah hasil, tabel barang, dan ringkasan (atau pesan jika tidak ditemukan)
+export function tampilHasilPencarian(hasil: Barang[], kataKunci: string, keteranganFilter: string): void {
+    const tampilKunci: string = kataKunci === "" ? "(semua barang)" : `"${kataKunci}"`;
+
+    console.log("\n HASIL PENCARIAN");
+    console.log(` Kata kunci : ${tampilKunci}`);
+    console.log(` Filter     : ${keteranganFilter}`);
+
+    // Kasus tepi: tidak ada barang yang cocok dengan kata kunci dan filter
+    if (hasil.length === 0) {
+        console.log("\n [Info] Barang tidak ditemukan. Coba ubah kata kunci atau filter.");
+        return;
+    }
+
+    console.log(`\n Ditemukan ${hasil.length} barang:\n`);
+    console.log(" No  ID  Nama              Kategori   Harga        Stok  Status");
+    console.log(" --  --  ----              --------   -----        ----  ------");
+
+    // forEach menelusuri hasil dan mencetak satu baris untuk setiap barang
+    hasil.forEach((barang: Barang, urutan: number): void => {
+        const status: string = barang.tersedia ? "Ada" : "Habis";
+        const hargaFormat: string = "Rp " + barang.harga.toLocaleString("id-ID");
+        console.log(
+            ` ${String(urutan + 1).padEnd(3)} ${String(barang.id).padEnd(3)} ${barang.nama.padEnd(17)} ${barang.kategori.padEnd(10)} ${hargaFormat.padEnd(12)} ${String(barang.stok).padStart(4)}  ${status}`
+        );
+    });
+
+    // Tampilkan ringkasan statistik dari seluruh hasil
+    const ringkasan: RingkasanHasil = hitungRingkasanHasil(hasil);
+    console.log("\n RINGKASAN HASIL");
+    console.log(" ------------------------------");
+    console.log(` Jumlah hasil     : ${hasil.length} barang (${ringkasan.jumlahTersedia} tersedia)`);
+    console.log(` Total stok       : ${ringkasan.totalStok}`);
+    console.log(` Rata-rata harga  : Rp ${ringkasan.rataRataHarga.toLocaleString("id-ID")}`);
+    console.log(` Nilai persediaan : Rp ${ringkasan.nilaiPersediaan.toLocaleString("id-ID")}`);
+}
+
 // ===== FITUR CREATE: LOGIKA TAMBAH BARANG =====
 // Fungsi membuat barang baru, memberi ID otomatis, lalu menyimpannya ke array daftarBarang
 export function tambahBarang(nama: string, kategori: string, harga: number, stok: number): Barang {
@@ -511,6 +616,93 @@ export async function menuHapusBarang(): Promise<void> {
         console.log(`\n[Gagal] Barang dengan ID ${id} tidak ditemukan.`);
     }
 }
+// Fungsi interaktif untuk mencari barang dengan kata kunci dan filter tambahan (Fitur SEARCH)
+export async function menuCariBarang(): Promise<void> {
+    console.log("\n==============================");
+    console.log("        CARI BARANG");
+    console.log("==============================");
+
+    // Kasus tepi: tidak ada data barang sama sekali
+    if (daftarBarang.length === 0) {
+        console.log("\n[Info] Belum ada data barang yang bisa dicari.");
+        return;
+    }
+
+    const kataKunci: string = await tanya("Kata kunci (Enter = semua) : ");
+
+    console.log("\n Filter tambahan:");
+    console.log(" 1. Tanpa filter");
+    console.log(" 2. Kategori");
+    console.log(" 3. Rentang harga");
+    console.log(" 4. Status ketersediaan");
+    const pilihanFilter: string = await tanya("Pilih filter [1-4]: ");
+
+    // Hasil awal: semua barang yang cocok dengan kata kunci, lalu disaring sesuai filter
+    let hasil: Barang[] = cariBarangByKataKunci(kataKunci);
+    let keteranganFilter: string = "Tanpa filter";
+
+    switch (pilihanFilter) {
+        case "1": {
+            // Tanpa filter tambahan, hasil tetap berdasarkan kata kunci saja
+            break;
+        }
+        case "2": {
+            console.log(` Kategori tersedia: ${ambilDaftarKategori().join(", ")}`);
+            const kategori: string = await tanya("Masukkan kategori : ");
+            if (!validasiTeks(kategori)) {
+                console.log("\n[Gagal] Kategori tidak boleh kosong!");
+                return;
+            }
+            hasil = filterByKategori(hasil, kategori);
+            keteranganFilter = Kategori "${kategori}";
+            break;
+        }
+        case "3": {
+            const inputMin: string = await tanya("Harga minimum (Rp)  : ");
+            const inputMax: string = await tanya("Harga maksimum (Rp) : ");
+            const hargaMin: number = ubahKeAngka(inputMin);
+            const hargaMax: number = ubahKeAngka(inputMax);
+
+            // Nested 3 tingkat: switch -> if (angka valid) -> if (rentang benar)
+            if (hargaMin >= 0 && Number.isInteger(hargaMin) && validasiHarga(hargaMax)) {
+                if (hargaMin <= hargaMax) {
+                    hasil = filterByRentangHarga(hasil, hargaMin, hargaMax);
+                    keteranganFilter = Harga Rp ${hargaMin.toLocaleString("id-ID")} - Rp ${hargaMax.toLocaleString("id-ID")};
+                } else {
+                    console.log("\n[Gagal] Harga minimum tidak boleh lebih besar dari harga maksimum!");
+                    return;
+                }
+            } else {
+                console.log("\n[Gagal] Harga tidak valid! Minimum 0 atau lebih, maksimum lebih dari 0 (bilangan bulat).");
+                return;
+            }
+            break;
+        }
+        case "4": {
+            console.log(" 1. Tersedia");
+            console.log(" 2. Habis");
+            const pilihanStatus: string = await tanya("Pilih status [1-2]: ");
+            if (pilihanStatus === "1") {
+                hasil = filterByStatus(hasil, true);
+                keteranganFilter = "Status Tersedia";
+            } else if (pilihanStatus === "2") {
+                hasil = filterByStatus(hasil, false);
+                keteranganFilter = "Status Habis";
+            } else {
+                console.log("\n[Gagal] Pilihan status tidak valid! Masukkan 1 atau 2.");
+                return;
+            }
+            break;
+        }
+        default: {
+            console.log("\n[Gagal] Pilihan filter tidak valid! Masukkan angka 1 sampai 4.");
+            return;
+        }
+    }
+
+    // Tampilkan hasil akhir beserta jumlah dan ringkasannya
+    tampilHasilPencarian(hasil, kataKunci, keteranganFilter);
+}
 
 // Fungsi menampilkan pilihan sub-menu Kelola Barang
 function tampilMenuKelolaBarang(): void {
@@ -522,7 +714,8 @@ function tampilMenuKelolaBarang(): void {
     console.log(" 3. Lihat Detail Barang (berdasarkan ID)");
     console.log(" 4. Ubah Data Barang (Update)");
     console.log(" 5. Hapus Barang (Delete)");
-    console.log(" 6. Kembali ke Menu Utama");
+    console.log(" 6. Cari Barang (Search)");
+    console.log(" 7. Kembali ke Menu Utama");
     console.log("------------------------------");
 }
 
@@ -532,7 +725,7 @@ async function kelolaBarang(): Promise<void> {
 
     while (!kembali) {
         tampilMenuKelolaBarang();
-        const pilihan: string = await tanya("Pilih sub-menu [1-6]: ");
+        const pilihan: string = await tanya("Pilih sub-menu [1-7]: ");
 
         switch (pilihan) {
             case "1": {
@@ -556,11 +749,15 @@ async function kelolaBarang(): Promise<void> {
                 break;
             }
             case "6": {
+                await menuCariBarang();
+                break;
+            }
+            case "7": {
                 kembali = true;
                 break;
             }
             default: {
-                console.log("\nPilihan tidak valid. Silakan masukkan angka 1 sampai 6.");
+                console.log("\nPilihan tidak valid. Silakan masukkan angka 1 sampai 7.");
                 break;
             }
         }
