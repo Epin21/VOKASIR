@@ -654,7 +654,7 @@ export async function menuCariBarang(): Promise<void> {
                 return;
             }
             hasil = filterByKategori(hasil, kategori);
-            keteranganFilter = Kategori "${kategori}";
+            keteranganFilter = `Kategori "${kategori}"`;
             break;
         }
         case "3": {
@@ -667,7 +667,7 @@ export async function menuCariBarang(): Promise<void> {
             if (hargaMin >= 0 && Number.isInteger(hargaMin) && validasiHarga(hargaMax)) {
                 if (hargaMin <= hargaMax) {
                     hasil = filterByRentangHarga(hasil, hargaMin, hargaMax);
-                    keteranganFilter = Harga Rp ${hargaMin.toLocaleString("id-ID")} - Rp ${hargaMax.toLocaleString("id-ID")};
+                    keteranganFilter = `Harga Rp ${hargaMin.toLocaleString("id-ID")} - Rp ${hargaMax.toLocaleString("id-ID")}`;
                 } else {
                     console.log("\n[Gagal] Harga minimum tidak boleh lebih besar dari harga maksimum!");
                     return;
